@@ -17,7 +17,7 @@ service cloud.firestore {
         && request.resource.data.doneDates is map;
     }
     match /profiles/{uid} {
-      allow get: if signed() && request.auth.uid == uid;
+      allow get: if signed() && (request.auth.uid == uid || (resource.data.coupleId != '' && member(resource.data.coupleId)));
       allow list, delete: if false;
       allow create: if signed() && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['name','coupleId'])
@@ -61,6 +61,10 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/invites/$(resource.data.inviteCode))
         && get(/databases/$(database)/documents/invites/$(resource.data.inviteCode)).data.coupleId == cid;
       match /{kind}/{docId} {
+        allow read: if kind in ['shopping','folders','memos'] && member(cid);
+        allow create: if kind in ['shopping','folders','memos'] && member(cid) && request.resource.data.createdBy == request.auth.uid;
+        allow update: if kind in ['shopping','folders','memos'] && member(cid) && request.resource.data.createdBy == resource.data.createdBy;
+        allow delete: if kind in ['shopping','folders','memos'] && member(cid);
         allow read: if kind in ['events','tasks'] && member(cid);
         allow create: if kind in ['events','tasks'] && member(cid) && content()
           && request.resource.data.createdBy == request.auth.uid
