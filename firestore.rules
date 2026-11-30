@@ -5,13 +5,13 @@ service cloud.firestore {
     function couple(cid) { return get(/databases/$(database)/documents/couples/$(cid)); }
     function member(cid) { return signed() && request.auth.uid in couple(cid).data.members; }
     function content() {
-      return request.resource.data.keys().hasOnly(['title','note','date','time','repeat','remind','createdBy','updatedBy','completedBy','completedAt','doneDates','createdAt','updatedAt'])
+      return request.resource.data.keys().hasOnly(['title','note','date','time','repeat','remind','createdBy','updatedBy','completedBy','completedAt','endDate','weekdays','link','deleted','doneDates','createdAt','updatedAt'])
         && request.resource.data.keys().hasAll(['title','note','date','time','repeat','remind','createdBy','updatedBy','doneDates','createdAt','updatedAt'])
         && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 150
         && request.resource.data.note is string && request.resource.data.note.size() <= 5000
-        && request.resource.data.date is string && request.resource.data.date.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+        && request.resource.data.date is string && (request.resource.data.date == '' || request.resource.data.date.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}'))
         && request.resource.data.time is string && request.resource.data.time.size() <= 5
-        && request.resource.data.repeat in ['none','daily','weekly','monthly']
+        && request.resource.data.repeat in ['none','daily','weekly','monthly','yearly','custom']
         && request.resource.data.remind is bool
         && request.resource.data.createdBy is string && request.resource.data.updatedBy is string
         && request.resource.data.doneDates is map;
