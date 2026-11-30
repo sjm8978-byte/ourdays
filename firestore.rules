@@ -60,6 +60,11 @@ service cloud.firestore {
         && request.resource.data.joinProof == resource.data.inviteCode
         && exists(/databases/$(database)/documents/invites/$(resource.data.inviteCode))
         && get(/databases/$(database)/documents/invites/$(resource.data.inviteCode)).data.coupleId == cid;
+      match /activity/{id} {
+        allow read: if member(cid);
+        allow create: if member(cid) && request.resource.data.keys().hasOnly(['actor','kind','body','createdAt']) && request.resource.data.actor == request.auth.uid && request.resource.data.kind in ['events','tasks','shopping','memos'] && request.resource.data.body is string && request.resource.data.body.size() <= 300 && request.resource.data.createdAt == request.time;
+        allow update, delete: if false;
+      }
       match /{kind}/{docId} {
         allow read: if kind in ['shopping','folders','memos'] && member(cid);
         allow create: if kind in ['shopping','folders','memos'] && member(cid) && request.resource.data.createdBy == request.auth.uid;
