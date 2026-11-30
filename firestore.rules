@@ -60,6 +60,17 @@ service cloud.firestore {
         && request.resource.data.joinProof == resource.data.inviteCode
         && exists(/databases/$(database)/documents/invites/$(resource.data.inviteCode))
         && get(/databases/$(database)/documents/invites/$(resource.data.inviteCode)).data.coupleId == cid;
+      match /settings/photo {
+        allow get: if member(cid);
+        allow create, update: if member(cid)
+          && request.resource.data.keys().hasOnly(['image','updatedBy','updatedAt'])
+          && request.resource.data.image is string
+          && request.resource.data.image.size() <= 350000
+          && request.resource.data.image.matches('data:image/jpeg;base64,[A-Za-z0-9+/=]+')
+          && request.resource.data.updatedBy == request.auth.uid
+          && request.resource.data.updatedAt == request.time;
+        allow list, delete: if false;
+      }
       match /activity/{id} {
         allow read: if member(cid);
         allow create: if member(cid) && request.resource.data.keys().hasOnly(['actor','kind','body','createdAt']) && request.resource.data.actor == request.auth.uid && request.resource.data.kind in ['events','tasks','shopping','memos'] && request.resource.data.body is string && request.resource.data.body.size() <= 300 && request.resource.data.createdAt == request.time;
