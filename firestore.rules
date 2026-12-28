@@ -60,6 +60,11 @@ service cloud.firestore {
         && request.resource.data.joinProof == resource.data.inviteCode
         && exists(/databases/$(database)/documents/invites/$(resource.data.inviteCode))
         && get(/databases/$(database)/documents/invites/$(resource.data.inviteCode)).data.coupleId == cid;
+      match /dailyPush/{uid} {
+        allow get, delete: if member(cid) && request.auth.uid == uid;
+        allow create, update: if member(cid) && request.auth.uid == uid && request.resource.data.keys().hasOnly(['subscription']) && request.resource.data.subscription is map && request.resource.data.subscription.endpoint is string && request.resource.data.subscription.endpoint.size() < 2048 && request.resource.data.subscription.keys is map;
+        allow list: if false;
+      }
       match /settings/photo {
         allow get: if member(cid);
         allow create, update: if member(cid)
