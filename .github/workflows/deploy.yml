@@ -22,7 +22,7 @@ jobs:
       - run: mkdir -p public && cp icon.svg public/icon.svg
       - run: npm run build -- --base=/ourdays/
         env:
-          VITE_FIREBASE_API_KEY: "AIzaSyCuNiCyYOUqVpGyiqyxXhgSkWvZQ9AXaY"
+          VITE_FIREBASE_API_KEY: "AIzaSyCuNiCyYOUqVpGyiqgyxXhgSkWvZQ9AXaY"
           VITE_FIREBASE_AUTH_DOMAIN: "ourdays-3d8cb.firebaseapp.com"
           VITE_FIREBASE_PROJECT_ID: "ourdays-3d8cb"
           VITE_FIREBASE_STORAGE_BUCKET: "ourdays-3d8cb.firebasestorage.app"
