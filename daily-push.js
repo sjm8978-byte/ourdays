@@ -41,9 +41,12 @@ export async function testDaily(db,cid,uid,report){
   if(saved.endpoint!==current.endpoint||saved.keys?.auth!==current.keys?.auth||saved.keys?.p256dh!==current.keys?.p256dh)throw Error('현재 기기와 서버 구독이 달라요. 다른 기기에서 같은 계정으로 알림을 켰다면 이 기기에서 다시 켜 주세요.');
   report('Firestore 서버 구독 일치');
   stage='서버 테스트 요청';const now=Date.now();const pending=saved.testRequest;
-  if(pending?.id&&saved.testResult?.id!==pending.id&&now-pending.at<30*60*1000){report('기존 서버 테스트 요청이 대기 중이에요.');return;}
+  if(pending?.id&&saved.testResult?.id!==pending.id&&now-pending.at<60*1000){report('기존 서버 테스트 요청이 대기 중이에요.');return saved;}
   const id=crypto.randomUUID();await timeout(updateDoc(ref(db,cid,uid),{'subscription.testRequest':{id,at:now}}),'서버 테스트 요청 저장');
-  report('실제 서버 푸시 요청 저장 완료. 아래에서 발송 결과를 확인하세요.');
+  const confirmed=(await timeout(getDocFromServer(ref(db,cid,uid)),'테스트 요청 재조회')).data()?.subscription;
+  if(confirmed?.testRequest?.id!==id)throw Error('요청 저장 후 서버에서 같은 요청을 확인하지 못했어요.');
+  report('실제 서버 푸시 요청 저장 및 재조회 완료.');return confirmed;
  }catch(e){throw Error(stage+' 실패: '+(e.code==='permission-denied'?'Firestore 권한이 거부됐어요. 보안 규칙 또는 로그인 상태를 확인해야 해요.':e.message||e.name||'알 수 없는 오류'))}
 }
+
 
