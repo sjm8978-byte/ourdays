@@ -25,7 +25,7 @@ async function main(){
   const sub=s.data().subscription;
   if(configError)return {ok:false,message:configError};
   if(!validEndpoint(sub?.endpoint))return {ok:false,message:'지원되지 않는 푸시 서버 주소입니다. 알림을 다시 등록해 주세요.'};
-  try{await push.sendNotification({endpoint:sub.endpoint,keys:sub.keys},JSON.stringify(payload),{TTL:ttl,timeout:10000});return {ok:true,message:'푸시 서버 발송 접수 성공. 휴대폰 알림창을 확인하세요.'}}catch(e){const message=safeError(e);console.error(message);process.exitCode=1;return {ok:false,message}}
+  try{await push.sendNotification({endpoint:sub.endpoint,keys:sub.keys},JSON.stringify(payload),{TTL:ttl,urgency:'high',timeout:10000});return {ok:true,message:'푸시 서버 발송 접수 성공. 휴대폰 알림창을 확인하세요.'}}catch(e){const message=safeError(e);console.error(message);process.exitCode=1;return {ok:false,message}}
  }
  let coupleCount=0,subCount=0,memberCount=0,requestCount=0,handled=0,success=0,eventCount=0,taskCount=0,dailyAttempted=0,dailyAccepted=0,dailyAlreadySent=0,dailyEmpty=0;const couples=await db.collection('couples').get();
  for(const c of couples.docs){coupleCount++;
@@ -41,7 +41,7 @@ async function main(){
    memberCount++;const sub=s.data().subscription||{},req=sub.testRequest;if(req)requestCount++;
    if(req&&typeof req.id==='string'&&req.id.length<=64&&Number.isFinite(req.at)&&sub.testResult?.id!==req.id){
     const age=Date.now()-req.at;
-    const result=age>30*60*1000||age< -5*60*1000?{ok:false,message:'테스트 요청이 만료됐어요. 다시 눌러 주세요.'}:!events.length?{ok:false,message:'오늘 등록된 일정 및 할 일이 없어 알림을 보내지 않았어요.'}:await send(s,calendarPayload('test-'+req.id),300);
+    const result=age>30*60*1000||age< -5*60*1000?{ok:false,message:'테스트 요청이 만료됐어요. 다시 눌러 주세요.'}:!events.length?{ok:false,message:'오늘 등록된 일정 및 할 일이 없어 알림을 보내지 않았어요.'}:await send(s,calendarPayload('test-'+req.id),3600);
     await status(s,'testResult',{id:req.id,at:Date.now(),...result},req.id);handled++;if(result.ok)success++;console.log('Test result:',result.ok?'accepted':'failed');
    }
    await status(s,'heartbeat',{at:Date.now(),message:configError||(!req?'서버 접속 정상 · 테스트 요청 없음':sub.testResult?.id===req.id?'서버 접속 정상 · 이전 요청 처리 완료':'서버 접속 정상 · 테스트 요청 감지')});
@@ -59,6 +59,7 @@ async function main(){
  console.log(JSON.stringify({couples:coupleCount,subscriptions:subCount,validMembers:memberCount,testRequests:requestCount,processed:handled,accepted:success,daily,eventCount,taskCount,dailyAttempted,dailyAccepted,dailyAlreadySent,dailyEmpty}));
 }
 main().catch(e=>{console.error(e.message?.startsWith('FIREBASE_SERVICE_ACCOUNT')?e.message:'Daily job failed ('+(typeof e.code==='string'&&/^[A-Za-z0-9_/-]{1,50}$/.test(e.code)?e.code:'unknown')+')');process.exitCode=1});
+
 
 
 
