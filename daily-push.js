@@ -24,6 +24,22 @@ export async function enableDaily(db,cid,uid){
  await timeout(setDoc(ref(db,cid,uid),{subscription:sub.toJSON()},{merge:true}),'서버 구독 저장');
 }
 export async function disableDaily(db,cid,uid){await deleteDoc(ref(db,cid,uid));const reg=await navigator.serviceWorker.getRegistration(scope());await (await reg?.pushManager.getSubscription())?.unsubscribe()}
+export async function readDailyReceipt(kind){
+ const cache=await caches.open('ourdays-daily-receipts-v1');
+ const response=await cache.match(new URL(import.meta.env.BASE_URL+'daily-receipt-'+kind,location.origin).href);
+ return response?response.json():null;
+}
+async function verifyReceiptWorker(reg){
+ await timeout(reg.update(),'알림 서비스 업데이트');
+ for(let i=0;i<10;i++){
+  if(reg.active){
+   const ok=await new Promise(resolve=>{const ch=new MessageChannel();const timer=setTimeout(()=>{ch.port1.close();resolve(false)},600);ch.port1.onmessage=e=>{clearTimeout(timer);ch.port1.close();resolve(e.data?.version===1)};try{reg.active.postMessage('daily-receipt-version',[ch.port2])}catch{clearTimeout(timer);ch.port1.close();resolve(false)}});
+   if(ok)return true;
+  }
+  await new Promise(r=>setTimeout(r,300));
+ }
+ return false;
+}
 export async function testDaily(db,cid,uid,report){
  let stage='지원 환경';
  try{
@@ -34,6 +50,7 @@ export async function testDaily(db,cid,uid,report){
   stage='푸시 구독';const sub=await timeout(reg.pushManager.getSubscription(),'푸시 구독 조회');if(!sub)throw Error('푸시 구독이 없어요. 오전 5시 휴대폰 알림 켜기를 다시 눌러 주세요.');
   if(!equal(new Uint8Array(sub.options.applicationServerKey||[]),vapid))throw Error('기존 구독과 현재 VAPID 키가 달라요. 오전 5시 휴대폰 알림을 다시 켜 주세요.');
   report('알림 서비스 및 푸시 구독 정상');
+  try{report(await verifyReceiptWorker(reg)?'휴대폰 수신 및 표시 기록 기능 활성화':'수신 기록 기능 업데이트 미확인: 새로고침 후 다시 테스트')}catch{report('수신 기록 기능 업데이트 실패: 기존 서비스로 발송 요청')}
   stage='서버 구독 조회';const d=await timeout(getDocFromServer(ref(db,cid,uid)),'Firestore 서버 조회');const saved=d.data()?.subscription;
   if(!saved)throw Error('서버에 구독이 없어요. 오전 5시 휴대폰 알림을 다시 켜 주세요.');
   const current=sub.toJSON();
@@ -47,6 +64,7 @@ export async function testDaily(db,cid,uid,report){
   report('실제 서버 푸시 요청 저장 및 재조회 완료.');return confirmed;
  }catch(e){throw Error(stage+' 실패: '+(e.code==='permission-denied'?'Firestore 권한이 거부됐어요. 보안 규칙 또는 로그인 상태를 확인해야 해요.':e.message||e.name||'알 수 없는 오류'))}
 }
+
 
 
 
