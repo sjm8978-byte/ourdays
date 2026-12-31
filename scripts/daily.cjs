@@ -3,7 +3,7 @@ const {getFirestore,FieldValue}=require('firebase-admin/firestore');
 const push=require('web-push');
 const day=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul'}).format(new Date());
 const hour=Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',hour:'2-digit',hourCycle:'h23'}).format(new Date()));
-const daily=process.env.RUN_DAILY==='true'||(process.env.GITHUB_EVENT_NAME==='schedule'&&hour>=9&&hour<12);
+const daily=process.env.RUN_DAILY==='true'||(process.env.GITHUB_EVENT_NAME==='schedule'&&hour>=5&&hour<12);
 const safeError=e=>{
  const code=e?.statusCode||e?.code;
  if(code===404||code===410)return '푸시 구독 만료/삭제 ('+code+'). 앱에서 알림을 다시 켜 주세요.';
@@ -54,5 +54,6 @@ async function main(){
  console.log(JSON.stringify({couples:coupleCount,subscriptions:subCount,validMembers:memberCount,testRequests:requestCount,processed:handled,accepted:success}));
 }
 main().catch(e=>{console.error(e.message?.startsWith('FIREBASE_SERVICE_ACCOUNT')?e.message:'Daily job failed ('+(typeof e.code==='string'&&/^[A-Za-z0-9_/-]{1,50}$/.test(e.code)?e.code:'unknown')+')');process.exitCode=1});
+
 
 
