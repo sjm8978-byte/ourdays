@@ -1,7 +1,7 @@
 name: Daily calendar notification
 on:
   schedule:
-    - cron: '0 0 * * *'
+    - cron: '0 20 * * *'
     - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
     inputs:
@@ -26,7 +26,7 @@ jobs:
       - run: npm install --no-save firebase-admin web-push
       - run: node scripts/daily.cjs
         env:
-          RUN_DAILY: ${{ github.event.schedule == '0 0 * * *' || inputs.send_daily == true }}
+          RUN_DAILY: ${{ github.event.schedule == '0 20 * * *' || inputs.send_daily == true }}
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           VAPID_SUBJECT: ${{ secrets.VAPID_SUBJECT }}
           VAPID_PUBLIC: ${{ secrets.VAPID_PUBLIC }}
