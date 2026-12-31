@@ -28,15 +28,15 @@ export async function testDaily(db,cid,uid,report){
  let stage='지원 환경';
  try{
   support(cid);const vapid=bytes();report('브라우저 푸시 지원 및 공개키 형식 정상');
-  stage='알림 권한';if(Notification.permission!=='granted')throw Error(Notification.permission==='denied'?'브라우저 알림 권한이 차단됐어요. 설정에서 허용해 주세요.':'오전 9시 휴대폰 알림 켜기를 먼저 눌러 주세요.');
+  stage='알림 권한';if(Notification.permission!=='granted')throw Error(Notification.permission==='denied'?'브라우저 알림 권한이 차단됐어요. 설정에서 허용해 주세요.':'오전 5시 휴대폰 알림 켜기를 먼저 눌러 주세요.');
   report('휴대폰 알림 권한 정상');
-  stage='알림 서비스';const reg=await timeout(navigator.serviceWorker.getRegistration(scope()),'알림 서비스 조회');if(!reg?.active||reg.scope!==scope())throw Error('알림 서비스가 설치되지 않았어요. 오전 9시 휴대폰 알림 켜기를 다시 눌러 주세요.');
-  stage='푸시 구독';const sub=await timeout(reg.pushManager.getSubscription(),'푸시 구독 조회');if(!sub)throw Error('푸시 구독이 없어요. 오전 9시 휴대폰 알림 켜기를 다시 눌러 주세요.');
-  if(!equal(new Uint8Array(sub.options.applicationServerKey||[]),vapid))throw Error('기존 구독과 현재 VAPID 키가 달라요. 오전 9시 휴대폰 알림을 다시 켜 주세요.');
+  stage='알림 서비스';const reg=await timeout(navigator.serviceWorker.getRegistration(scope()),'알림 서비스 조회');if(!reg?.active||reg.scope!==scope())throw Error('알림 서비스가 설치되지 않았어요. 오전 5시 휴대폰 알림 켜기를 다시 눌러 주세요.');
+  stage='푸시 구독';const sub=await timeout(reg.pushManager.getSubscription(),'푸시 구독 조회');if(!sub)throw Error('푸시 구독이 없어요. 오전 5시 휴대폰 알림 켜기를 다시 눌러 주세요.');
+  if(!equal(new Uint8Array(sub.options.applicationServerKey||[]),vapid))throw Error('기존 구독과 현재 VAPID 키가 달라요. 오전 5시 휴대폰 알림을 다시 켜 주세요.');
   report('알림 서비스 및 푸시 구독 정상');
   stage='휴대폰 표시';await timeout(reg.showNotification('우리의 하루 · 휴대폰 테스트',{body:'이 알림은 기기 표시 테스트입니다. 서버 푸시 결과는 앱 설정에서 확인하세요.',tag:'ourdays-local-test',icon:import.meta.env.BASE_URL+'icon.svg'}),'휴대폰 알림 표시');report('휴대폰 표시 요청 성공 (알림창을 확인해 주세요)');
   stage='서버 구독 조회';const d=await timeout(getDocFromServer(ref(db,cid,uid)),'Firestore 서버 조회');const saved=d.data()?.subscription;
-  if(!saved)throw Error('서버에 구독이 없어요. 오전 9시 휴대폰 알림을 다시 켜 주세요.');
+  if(!saved)throw Error('서버에 구독이 없어요. 오전 5시 휴대폰 알림을 다시 켜 주세요.');
   const current=sub.toJSON();
   if(saved.endpoint!==current.endpoint||saved.keys?.auth!==current.keys?.auth||saved.keys?.p256dh!==current.keys?.p256dh)throw Error('현재 기기와 서버 구독이 달라요. 다른 기기에서 같은 계정으로 알림을 켰다면 이 기기에서 다시 켜 주세요.');
   report('Firestore 서버 구독 일치');
@@ -48,5 +48,6 @@ export async function testDaily(db,cid,uid,report){
   report('실제 서버 푸시 요청 저장 및 재조회 완료.');return confirmed;
  }catch(e){throw Error(stage+' 실패: '+(e.code==='permission-denied'?'Firestore 권한이 거부됐어요. 보안 규칙 또는 로그인 상태를 확인해야 해요.':e.message||e.name||'알 수 없는 오류'))}
 }
+
 
 
