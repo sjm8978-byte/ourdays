@@ -15,7 +15,7 @@ export default function DailyDiagnostic({db,cid,uid,busy}){
  return <div style={{border:'1px solid #e4dfd9',padding:12,borderRadius:12,margin:'12px 0',overflowWrap:'anywhere'}}>
  <h3 style={{margin:'0 0 8px'}}>알림 테스트 및 진단</h3>
  <button type="button" disabled={testing||busy} onClick={test}>{testing?'진단 중…':'수동 알림 테스트'}</button>
- <p style={{fontSize:13}}>휴대폰 표시를 즉시 테스트하고 실제 서버 푸시도 요청합니다. 서버는 15분 간격으로 확인하며 GitHub 예약 실행이 지연될 수 있어요.</p>
+ <p style={{fontSize:13}}>오늘의 일정·할 일을 실제 자동 알림과 같은 내용으로 서버에 발송 요청합니다. 일정이 없는 날은 발송하지 않으며 예약 실행이 지연될 수 있어요.</p>
  <div role="status" aria-live="polite" style={{fontSize:13}}>{steps.map((s,i)=><p key={i} style={{margin:'4px 0'}}>✓ {s}</p>)}{failure&&<p style={{color:'#a32b2b',fontWeight:600}}>{failure}</p>}
  <p>서버 구독: {readStatus} · {sub?'등록됨':'미등록'}</p>
  {request&&<p>서버 테스트 요청: {fmt(request.at)}</p>}
@@ -27,5 +27,6 @@ export default function DailyDiagnostic({db,cid,uid,busy}){
  <a href="https://github.com/sjm8978-byte/ourdays/actions/workflows/daily.yml" target="_blank" rel="noreferrer" style={{fontSize:13}}>서버 직접 실행 / 상태 확인 (GitHub)</a>
  </div>
 }
+
 
 
