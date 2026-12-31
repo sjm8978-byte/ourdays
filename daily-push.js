@@ -21,7 +21,7 @@ export async function enableDaily(db,cid,uid){
  const reg=await install();let sub=await timeout(reg.pushManager.getSubscription(),'푸시 구독 조회');
  if(sub&&!equal(new Uint8Array(sub.options.applicationServerKey||[]),vapid)){await timeout(sub.unsubscribe(),'예전 구독 해제');sub=null}
  if(!sub)sub=await timeout(reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:vapid}),'푸시 구독 생성');
- await timeout(setDoc(ref(db,cid,uid),{subscription:sub.toJSON()}),'서버 구독 저장');
+ await timeout(setDoc(ref(db,cid,uid),{subscription:sub.toJSON()},{merge:true}),'서버 구독 저장');
 }
 export async function disableDaily(db,cid,uid){await deleteDoc(ref(db,cid,uid));const reg=await navigator.serviceWorker.getRegistration(scope());await (await reg?.pushManager.getSubscription())?.unsubscribe()}
 export async function testDaily(db,cid,uid,report){
@@ -47,6 +47,7 @@ export async function testDaily(db,cid,uid,report){
   report('실제 서버 푸시 요청 저장 및 재조회 완료.');return confirmed;
  }catch(e){throw Error(stage+' 실패: '+(e.code==='permission-denied'?'Firestore 권한이 거부됐어요. 보안 규칙 또는 로그인 상태를 확인해야 해요.':e.message||e.name||'알 수 없는 오류'))}
 }
+
 
 
 
